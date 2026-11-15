@@ -1,36 +1,121 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EduTech ReadMe
 
-## Getting Started
+## What EduTech is
 
-First, run the development server:
+EduTech is a desktop web dashboard for instructors to see how their students are using AI on assignments. Students self-report their AI use, and EduTech turns those reports into a per-assignment summary, semester trends, and an AI assistant that helps the instructor make sense of it all.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Target users:** university instructors (and TAs) who want to understand student AI use without treating it as cheating
+- **Platform:** desktop web app, built with Next.js + React + TypeScript, made for a laptop or desktop browser with mouse and keyboard
+- **Data:** all courses, assignments, numbers and student feedback are hardcoded sample data (see Limitations)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Quick links
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| What | Link |
+| --- | --- |
+| Live prototype (no install needed) | [edu-tech-bice.vercel.app](https://edu-tech-bice.vercel.app/) |
+| GitHub repo | [github.com/janani-prakash/EduTech](https://github.com/janani-prakash/EduTech) |
+| Walkthrough video (under 2 min) | [DP4 walkthrough on YouTube](https://www.youtube.com/watch?v=n93Cm52Eiuo) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Requirements
 
-## Learn More
+The easiest way to use EduTech is the live URL above. All you need is a browser and the test login.
 
-To learn more about Next.js, take a look at the following resources:
+| Requirement | Details |
+| --- | --- |
+| Browser | Latest Chrome, Edge, Firefox or Safari |
+| Screen | Desktop or laptop, 1280 px wide or more works best (not built for phones) |
+| Test username | `rivera@utdallas.edu` |
+| Test password | `password123` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The "Sign in with UT Dallas", Google and Microsoft buttons are just for show. Use the username and password form to get in.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Running it locally
 
-## Deploy on Vercel
+You only need this if you want to run the code yourself instead of using the live URL. You'll need [Node.js](https://nodejs.org) 20 or newer and [Git](https://git-scm.com/downloads). Check with `node -v` and `git --version`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Clone the repo:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   git clone https://github.com/janani-prakash/EduTech.git
+   ```
+2. Go into the app folder. The Next.js app lives in the `edutech` subfolder, not the repo root:
+
+   ```bash
+   cd EduTech/edutech
+   ```
+3. Install dependencies (takes a minute or two; warnings are fine):
+
+   ```bash
+   npm install
+   ```
+4. Start the dev server:
+
+   ```bash
+   npm run dev
+   ```
+5. Open <http://localhost:3000> in your browser and log in with the test account.
+6. Stop the server with `Ctrl+C` in the terminal.
+
+## How to use it: the three tasks
+
+Each task starts from the login screen. The steps use CS 4385 Automata Theory, but every course works the same way.
+
+### Task 1 (simple): view the AI usage summary for an assignment
+
+1. Log in with `rivera@utdallas.edu` / `password123`.
+2. On **Your courses**, click the **+** on the CS 4385 card to expand it.
+3. Pick **Exam 1** from the **Choose an assignment** dropdown.
+4. The assignment report opens. You'll see:
+   - **AI usage by category**: a donut chart splitting AI use into clarifying concepts, brainstorming, checking work and drafting answers
+   - **Overall stat**: e.g. 68% of students reported using AI (34 of 50 submissions)
+   - **Student Feedback**: anonymized quotes on how students used AI. Use the **View all** dropdown to filter by category.
+5. Switch assignments any time with the dropdown at the top right.
+
+### Task 2 (moderate): use the AI assistant to act on an assignment's results
+
+1. Open any assignment report (Task 1, steps 1–3).
+2. Click the orange **Ask AI** button in the bottom right corner.
+3. Click a suggested question (**Summarize this report**, **How did students use AI?**, **What should I follow up on?**) or type your own and hit **Send**.
+4. The assistant answers using that assignment's numbers and feedback, e.g. the top category and follow-up ideas for next time.
+5. Click **×** or **Close assistant** to hide it.
+
+### Task 3 (complex): view AI usage trends across the semester
+
+1. On **Your courses**, expand a course card and click **View semester trends**. You can also pick **All assignments** in the top right dropdown on any report page.
+2. The **AI usage across the semester** chart shows AI usage per assignment, with the semester average, peak and lowest below it.
+3. Click the date range button (e.g. **Aug 24 – Dec 11, 2026**) to filter. Choose **This week**, **This month**, **Entire semester** or **Custom** dates, pick a **Section**, then click **Apply**.
+4. **Recurring themes** on the right sums up patterns across the course's assignments. Filter by category with **View all**.
+5. Click an assignment in the header dropdown to drill back into its report, or **Back to courses** to switch courses.
+
+Click **Log out** in the top right at any time to return to the login screen.
+
+## Pages at a glance
+
+| Page | URL path | What's on it |
+| --- | --- | --- |
+| Login | `/` | Username/password form plus placeholder SSO buttons |
+| Your courses | `/courses` | 3 course cards; expand one to pick an assignment or open semester trends |
+| Semester trends | `/courses/<course>` | Bar chart of AI usage per assignment, date and section filter, recurring themes |
+| Assignment report | `/courses/<course>/<assignment>` | Category donut chart, overall usage stat, student feedback, Ask AI assistant |
+
+Sample courses: CS 4385 Automata Theory (3 assignments), CS 3346 Python for Biobehavioral Data Science (3), and CS 4347 Database Systems (4).
+
+## Limitations
+
+This is a prototype, so some things are simulated:
+
+- **Hardcoded data:** every course, assignment, percentage and student quote lives in `edutech/app/data/course-data.ts` and `trend-data.ts`. Nothing comes from real students or a database.
+- **Mock login:** only the one test account works, and there's no real authentication or session. Log out just goes back to the login page.
+- **Scripted AI assistant:** the Ask AI chat matches keywords in your question and fills in canned answers from the report data. It is not connected to a real AI model, so off-topic questions get a general summary.
+- **Section filter:** the sample data isn't split by section, so changing the section doesn't change the numbers.
+- **Desktop only:** the layout is designed for desktop and laptop screens, not phones.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `Could not read package.json` | You're in the repo root. Run `cd edutech` first. |
+| `Port 3000 is in use` | Next.js picks another port (like 3001). Open the URL it prints. |
+| Node version error | Install Node 20 or newer, reopen the terminal, and rerun `npm install`. |
+| "Username or password is incorrect" | Use exactly `rivera@utdallas.edu` / `password123`. The SSO buttons don't log you in. |
+| `npm audit` vulnerability warnings | Safe to ignore for running the prototype. |
