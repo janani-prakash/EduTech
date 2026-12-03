@@ -13,3 +13,6 @@
 .big { font-size: 36px; font-weight: 700; color: #4f46e5; }
 .detail { margin-top: 4px; font-size: 12px; color: #6b7280; }
 .empty { padding: 24px 0; color: #6b7280; }
+
+.notice { margin: 0 0 12px; font-size: 13px; color: #067647; }
+.notice:empty { display: none; }

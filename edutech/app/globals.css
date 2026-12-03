@@ -1131,3 +1131,17 @@ input {
     max-height: min(580px, calc(100svh - 86px));
   }
 }
+
+.feedback-note { margin: 0 0 12px; font-size: 12px; color: #6b7280; }
+
+.assignment-search { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid #dfe2e9; border-radius: 9px; font: inherit; font-size: 13px; }
+.assignment-results { max-height: 168px; margin: 8px 0; padding: 0; overflow-y: auto; list-style: none; border: 1px solid #dfe2e9; border-radius: 9px; }
+.assignment-option { display: block; width: 100%; padding: 8px 12px; text-align: left; font: inherit; font-size: 13px; background: #fff; border: none; cursor: pointer; }
+.assignment-option:hover { background: #f6f7f9; }
+.assignment-option.picked { background: #eef0ff; font-weight: 600; }
+.assignment-none { padding: 8px 12px; font-size: 13px; color: #6b7280; }
+.picker-primary, .picker-secondary { width: 100%; padding: 9px 12px; font: inherit; font-size: 14px; font-weight: 500; border-radius: 8px; cursor: pointer; }
+.picker-primary { color: #fff; background: #4f46e5; border: 1px solid #4f46e5; }
+.picker-primary:disabled { background: #c7c9d1; border-color: #c7c9d1; cursor: not-allowed; }
+.picker-secondary { color: #4f46e5; background: #fff; border: 1px solid #4f46e5; }
+.picker-divider { margin: 14px 0 8px; font-size: 12px; color: #6b7280; text-align: center; }

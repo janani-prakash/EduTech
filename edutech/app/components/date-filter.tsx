@@ -12,7 +12,6 @@ const PRESETS = [
   ["week", "This week"],
   ["month", "This month"],
   ["semester", "Entire semester"],
-  ["custom", "Custom"],
 ];
 
 function toIso(d: Date) {
@@ -64,7 +63,7 @@ export default function DateFilter({ value, onApply }: Props) {
 
   function choose(name: string) {
     setPreset(name);
-    if (name !== "custom") setDraft({ ...draft, ...presetRange(name) });
+    setDraft({ ...draft, ...presetRange(name) });
   }
 
   function apply() {
@@ -76,7 +75,10 @@ export default function DateFilter({ value, onApply }: Props) {
   return (
     <div className={styles.wrap}>
       <button type="button" className={styles.trigger} onClick={openPopup} aria-expanded={open}>
-        <span aria-hidden="true">📅</span>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 4h18l-7 8v6l-4 2v-8L3 4z" />
+        </svg>
+        <span>Filters:</span>
         <span>{rangeLabel(value.start, value.end)}</span>
         {value.section !== "All sections" && <span>· {value.section}</span>}
       </button>
@@ -104,7 +106,7 @@ export default function DateFilter({ value, onApply }: Props) {
               type="date"
               value={draft.start}
               onChange={(e) => {
-                setPreset("custom");
+                setPreset("");
                 setDraft({ ...draft, start: e.target.value });
               }}
             />
@@ -115,11 +117,19 @@ export default function DateFilter({ value, onApply }: Props) {
             <input
               type="date"
               value={draft.end}
+              className={invalid ? styles.inputInvalid : ""}
+              aria-invalid={invalid}
+              aria-describedby={invalid ? "end-date-error" : undefined}
               onChange={(e) => {
-                setPreset("custom");
+                setPreset("");
                 setDraft({ ...draft, end: e.target.value });
               }}
             />
+            {invalid && (
+              <span id="end-date-error" className={styles.error} role="alert">
+                End date can&apos;t be before the start date.
+              </span>
+            )}
           </label>
 
           <label className={styles.field}>
@@ -131,17 +141,13 @@ export default function DateFilter({ value, onApply }: Props) {
             </select>
           </label>
 
-          {invalid ? (
-            <p className={styles.error}>The end date must be after the start date.</p>
-          ) : (
-            <p className={styles.summary}>Showing {rangeLabel(draft.start, draft.end)}</p>
-          )}
+          {!invalid && <p className={styles.summary}>Showing {rangeLabel(draft.start, draft.end)}</p>}
 
           <div className={styles.actions}>
             <button type="button" className={styles.cancel} onClick={() => setOpen(false)}>
               Cancel
             </button>
-            <button type="button" className={styles.apply} onClick={apply}>
+            <button type="button" className={styles.apply} onClick={apply} disabled={invalid}>
               Apply
             </button>
           </div>

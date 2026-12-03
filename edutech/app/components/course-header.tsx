@@ -40,7 +40,7 @@ export default function CourseHeader({ course, subtitle, assignmentId = "" }: Pr
             )
           }
         >
-          <option value="">All assignments</option>
+          <option value="">Semester trends (all assignments)</option>
           {course.assignments.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}

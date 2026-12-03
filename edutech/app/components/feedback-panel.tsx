@@ -12,9 +12,10 @@ type Props = {
   title: string;
   items: FeedbackPanelItem[];
   categories: string[];
+  note?: string;
 };
 
-export default function FeedbackPanel({ title, items, categories }: Props) {
+export default function FeedbackPanel({ title, items, categories, note }: Props) {
   const titleId = useId();
   const [categoryFilter, setCategoryFilter] = useState("View all");
 
@@ -44,6 +45,8 @@ export default function FeedbackPanel({ title, items, categories }: Props) {
         </label>
       </div>
 
+      {note && <p className="feedback-note">{note}</p>}
+      
       {visibleItems.length > 0 ? (
         <ul className="feedback-list">
           {visibleItems.map((item) => (

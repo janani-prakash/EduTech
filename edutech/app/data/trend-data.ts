@@ -10,3 +10,8 @@ export const assignmentDates: Record<string, string> = {
   "term-project-progress-check": "2026-11-02",
   "term-project": "2026-12-04",
 };
+
+// SAMPLE values: replace with real data when available
+export const LAST_UPDATED = "Dec 3, 2026, 9:30 AM";
+export const pendingSubmissions: Record<string, number> = { "term-project": 6 };
+export const sectionOffsets: Record<string, number> = { "Section 001": 4, "Section 002": -5 };
