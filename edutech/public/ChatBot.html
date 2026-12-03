@@ -176,6 +176,8 @@
       padding: 0 22px 16px;
     }
 
+    .quick-prompts[hidden] { display: none; }
+
     .quick-prompts button {
       padding: 7px 11px;
       border: 1px solid var(--brand-green-border);
@@ -391,6 +393,54 @@
     .dialog-error { margin: 10px 0 0; color: #b42318; font-size: 12px; }
     .dialog-error[hidden] { display: none; }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .clear-chat {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .clear-chat:hover { background: #f6f7f9; color: var(--text-primary); }
+    .clear-chat:disabled { cursor: not-allowed; opacity: 0.6; }
+    .selected-assignments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 0 22px 12px;
+    }
+    .selected-assignments:empty { display: none; }
+    .assignment-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 9px;
+      border: 1px solid var(--brand-green-border);
+      border-radius: 999px;
+      background: var(--brand-green-soft);
+      color: var(--brand-green-dark);
+      font-size: 11px;
+    }
+    .assignment-chip button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+    }
+    .scope-note {
+      margin: 0;
+      padding: 0 22px 14px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .response-status { color: var(--text-secondary); font-style: italic; }
+    .dialog-submit:disabled { background: #bdc9c0; cursor: not-allowed; }
 
     @media (max-width: 560px) {
       .topbar { height: 58px; }
@@ -407,6 +457,9 @@
       .composer { padding-right: 15px; padding-left: 15px; }
       .question-menu { right: 15px; left: 15px; }
       .message { max-width: 95%; }
+      .selected-assignments, .scope-note { padding-right: 15px; padding-left: 15px; }
+      .header-actions { gap: 5px; }
+      .clear-chat { padding: 6px; }
     }
   </style>
 </head>
@@ -420,7 +473,7 @@
     <section class="intro" aria-labelledby="page-title">
       <p class="eyebrow">INSTRUCTOR DASHBOARD</p>
       <h1 id="page-title">AI report assistant</h1>
-      <p class="intro-copy">Choose an assignment to explore its AI usage and student feedback.</p>
+      <p class="intro-copy">Choose one or more assignments to explore reported AI usage, category breakdowns, and student feedback.</p>
     </section>
 
     <section class="chat-card" aria-label="AI report assistant">
@@ -429,25 +482,32 @@
           <h2>Report assistant</h2>
           <p id="assistant-context">Choose an assignment to get started.</p>
         </div>
-        <span class="local-badge">Sample course data</span>
+        <div class="header-actions">
+          <span class="local-badge">Sample course data</span>
+          <button class="clear-chat" id="clear-chat" type="button">Clear chat</button>
+        </div>
       </header>
 
       <div class="messages" id="messages" aria-live="polite" aria-relevant="additions">
         <p class="message">
-          Hello! Choose an assignment to ask about its reported AI usage, category breakdown, or anonymized student feedback.
+          Hello! Choose an assignment to ask about its reported AI usage, category breakdown, or student feedback. I can only answer questions supported by the selected sample reports.
         </p>
       </div>
 
-      <div class="quick-prompts" aria-label="Quick questions">
-        <button type="button" data-prompt="Summarize class AI usage" disabled>Summarize reports</button>
-        <button type="button" data-prompt="Show the category breakdown" disabled>Category breakdown</button>
-        <button type="button" data-prompt="What should I follow up on?" disabled>Follow-up ideas</button>
+      <div class="quick-prompts" id="quick-prompts" aria-label="Sample questions" hidden>
+        <button type="button" data-prompt="How many submissions reported AI use, and what percentage is that?">Usage summary</button>
+        <button type="button" data-prompt="What is the full category breakdown?">Category breakdown</button>
+        <button type="button" data-prompt="What should I follow up on with the class?">Follow-up ideas</button>
       </div>
 
       <div class="upload-panel">
         <button class="file-label" id="assignment-picker-button" type="button" disabled>Choose assignments</button>
         <span class="file-status" id="assignment-status" role="status">Loading course assignments…</span>
       </div>
+      <div class="selected-assignments" id="selected-assignments" aria-label="Selected assignments"></div>
+      <p class="scope-note">
+        Scope: answers use only the selected sample reports. The usage rate is reports divided by submissions; category percentages show the reported AI-use breakdown and sum to 100%. Self-reports are context, not proof of misconduct.
+      </p>
 
       <form class="composer" id="question-form">
         <div class="question-menu" id="question-menu" role="listbox" aria-label="Suggested questions" hidden></div>
@@ -483,7 +543,7 @@
       <p class="dialog-error" id="dialog-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button class="dialog-cancel" id="dialog-cancel" type="button">Cancel</button>
-        <button class="dialog-submit" type="submit">Use assignment</button>
+        <button class="dialog-submit" id="dialog-submit" type="submit" disabled>Use assignment</button>
       </div>
     </form>
   </dialog>
@@ -501,17 +561,23 @@
     const assignmentForm = document.getElementById("assignment-form");
     const assignmentOptions = document.getElementById("assignment-options");
     const dialogError = document.getElementById("dialog-error");
-    const quickPrompts = document.querySelectorAll("[data-prompt]");
+    const dialogSubmit = document.getElementById("dialog-submit");
+    const quickPrompts = document.getElementById("quick-prompts");
+    const selectedAssignmentsElement = document.getElementById("selected-assignments");
+    const clearChatButton = document.getElementById("clear-chat");
     let courses = [];
     let selectedAssignments = [];
     let questionAnswers = [];
+    let isResponding = false;
+
+    const welcomeMessage = "Hello! Choose an assignment to ask about its reported AI usage, category breakdown, or student feedback. I can only answer questions supported by the selected sample reports.";
 
     function addMessage(text, isUser) {
       const message = document.createElement("p");
       message.className = isUser ? "message user" : "message";
       message.textContent = text;
       messages.appendChild(message);
-      messages.scrollTop = messages.scrollHeight;
+      messages.scrollTo({ top: messages.scrollHeight, behavior: "smooth" });
     }
 
     function parseQuestionAnswers(text) {
@@ -556,14 +622,15 @@
               item.course.id === course.id && item.assignment.id === assignment.id,
             );
             const text = document.createElement("span");
-            text.textContent = assignment.name;
+            text.textContent = `${assignment.name} · ${assignment.usagePercentage}% reported AI use`;
             label.append(checkbox, text);
             group.appendChild(label);
           });
           assignmentOptions.appendChild(group);
         });
+        updatePickerSelectionState();
         assignmentPickerButton.disabled = false;
-        assignmentStatus.textContent = "Choose one or more assignments to load their report data";
+        updateAssignmentContext();
       } catch (error) {
         assignmentStatus.textContent = "Could not load course assignments";
         addMessage("I couldn’t load assignment data. Refresh the page and try again.", false);
@@ -593,12 +660,45 @@
         return { course, assignment };
       });
       selectedAssignments = selected;
-      const names = selected.map(({ course, assignment }) => `${course.code} · ${assignment.name}`);
-      const label = selected.length === 1 ? names[0] : `${selected.length} assignments selected`;
-      assignmentStatus.textContent = label;
-      assistantContext.textContent = `Using ${label}`;
-      quickPrompts.forEach((button) => { button.disabled = selected.length === 0; });
-      addMessage(`Loaded ${names.join("; ")}. Ask about usage, categories, student feedback, or follow-up ideas.`, false);
+      updateAssignmentContext();
+      addMessage(`Loaded ${selected.map(({ course, assignment }) => `${course.code} · ${assignment.name}`).join("; ")}. Ask about usage, categories, student feedback, or follow-up ideas.`, false);
+    }
+
+    function updateAssignmentContext() {
+      const names = selectedAssignments.map(({ course, assignment }) => `${course.code} · ${assignment.name}`);
+      const label = names.length === 1 ? names[0] : `${names.length} assignments selected`;
+      assignmentStatus.textContent = names.length ? label : "Choose one or more assignments to load their report data";
+      assistantContext.textContent = names.length ? `Using ${label}` : "Choose an assignment to get started.";
+      quickPrompts.hidden = names.length === 0;
+      selectedAssignmentsElement.replaceChildren();
+      selectedAssignments.forEach(({ course, assignment }) => {
+        const chip = document.createElement("span");
+        chip.className = "assignment-chip";
+        const name = document.createElement("span");
+        name.textContent = `${course.code} · ${assignment.name}`;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", `Remove ${course.code} ${assignment.name}`);
+        remove.addEventListener("click", () => {
+          selectedAssignments = selectedAssignments.filter((item) =>
+            item.course.id !== course.id || item.assignment.id !== assignment.id,
+          );
+          const checkbox = assignmentOptions.querySelector(`input[value="${course.id}/${assignment.id}"]`);
+          if (checkbox) checkbox.checked = false;
+          updateAssignmentContext();
+          updatePickerSelectionState();
+        });
+        chip.append(name, remove);
+        selectedAssignmentsElement.appendChild(chip);
+      });
+    }
+
+    function updatePickerSelectionState() {
+      const selectedCount = assignmentOptions.querySelectorAll('input[name="assignment"]:checked').length;
+      dialogSubmit.disabled = selectedCount === 0;
+      dialogSubmit.textContent = selectedCount ? `Use ${selectedCount} assignment${selectedCount === 1 ? "" : "s"}` : "Use assignment";
+      if (selectedCount) dialogError.hidden = true;
     }
 
     function getAssignmentFacts(selection) {
@@ -659,7 +759,7 @@
           || "Discuss when this type of AI assistance is permitted and how students should verify and disclose its use.";
         return `• ${category.name} (${category.percentage}%): ${recommendation}`;
       });
-      return `${course.code} · ${assignment.name}\n${reason}:\n${items.join("\n")}\nTreat self-reported data as discussion context, not proof of misconduct.`;
+      return `${course.code} · ${assignment.name}\n${reason}:\n${items.join("\n")}`;
     }
 
     function getReply(question) {
@@ -672,16 +772,36 @@
       );
       if (matchingQuestion) return renderAnswer(matchingQuestion.answer);
 
+      if (/\b(compare|comparison|versus|vs\.?|difference|differ|higher|lower)\b/i.test(question)) {
+        if (selectedAssignments.length < 2) {
+          return "To compare results, select at least two assignments. I can compare overall usage rates and each AI-use category.";
+        }
+        const [baseline, ...comparisons] = selectedAssignments;
+        const baselineFacts = getAssignmentFacts(baseline);
+        return comparisons.map((selection) => {
+          const facts = getAssignmentFacts(selection);
+          const difference = (value, reference) => {
+            const delta = value - reference;
+            return `${Math.abs(delta)} percentage points ${delta > 0 ? "higher" : delta < 0 ? "lower" : "the same"}`;
+          };
+          const categoryDifferences = facts.assignment.categories.map((category) => {
+            const reference = baseline.assignment.categories.find((item) => item.name === category.name);
+            return `${category.name}: ${category.percentage}% vs ${reference?.percentage ?? 0}% (${difference(category.percentage, reference?.percentage ?? 0)})`;
+          });
+          return `Compared with ${baseline.course.code} · ${baseline.assignment.name}, ${facts.course.code} · ${facts.assignment.name} had ${facts.assignment.usagePercentage}% reported AI use (${facts.assignment.reportCount}/${facts.assignment.submissionCount}) versus ${baseline.assignment.usagePercentage}% (${baseline.assignment.reportCount}/${baseline.assignment.submissionCount}), which is ${difference(facts.assignment.usagePercentage, baseline.assignment.usagePercentage)}.\nCategory comparison (selected assignment vs baseline):\n${categoryDifferences.join("\n")}`;
+        }).join("\n\n");
+      }
+
       if (/\bfollow|next step|recommend|advice|concern|risk|worry\b/i.test(question)) {
         return selectedAssignments.map(makeFollowUpSuggestions).join("\n\n");
       }
-      if (/\bfeedback|student|example|comment|said\b|how (?:did|do) students|use(?:d|s)? ai\b/i.test(question)) {
+      if (/\b(feedback|student comments?|examples?|comments?|said|how (?:did|do) students|use(?:d|s)? ai)\b/i.test(question)) {
         return selectedAssignments.map((selection) => {
           const { course, assignment, feedbackSummary } = getAssignmentFacts(selection);
           return `Student feedback for ${course.code} · ${assignment.name}:\n${feedbackSummary}`;
         }).join("\n\n");
       }
-      if (/\bcategory|breakdown|common|most|compare\b/i.test(question)) {
+      if (/\b(category|breakdown|common|most|highest|distribution)\b/i.test(question)) {
         return selectedAssignments.map((selection) => {
           const { course, assignment, categoryBreakdown } = getAssignmentFacts(selection);
           return `AI usage by category for ${course.code} · ${assignment.name}:\n${categoryBreakdown}`;
@@ -693,10 +813,7 @@
           return `For ${course.code} · ${assignment.name}, ${assignment.usagePercentage}% of students reported using AI. ${assignment.reportCount} of ${assignment.submissionCount} submissions included an AI report. Category breakdown: ${categoryBreakdown}.`;
         }).join("\n\n");
       }
-      return selectedAssignments.map((selection) => {
-        const { course, assignment, topCategory } = getAssignmentFacts(selection);
-        return `${course.code} · ${assignment.name}: ${assignment.usagePercentage}% reported AI use; most reported category is ${topCategory.name} (${topCategory.percentage}%).`;
-      }).join("\n") + "\nAsk for a category breakdown, student feedback examples, submission counts, or follow-up ideas.";
+      return "I can’t answer that from the selected report data. Try asking about reported usage and submission counts, category breakdowns, student feedback, follow-up ideas, or comparisons between selected assignments.";
     }
 
     function hideQuestionMenu() {
@@ -704,16 +821,45 @@
       questionInput.setAttribute("aria-expanded", "false");
     }
 
-    function ask(question, answerOverride) {
+    async function ask(question, answerOverride) {
       const trimmed = question.trim();
-      if (!trimmed) return;
-      addMessage(trimmed, true);
-      addMessage(answerOverride || getReply(trimmed), false);
+      if (!trimmed || isResponding) return;
+      isResponding = true;
+      questionInput.disabled = true;
+      sendButton.disabled = true;
+      clearChatButton.disabled = true;
+      assignmentPickerButton.disabled = true;
+      selectedAssignmentsElement.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+      quickPrompts.querySelectorAll("button").forEach((button) => { button.disabled = true; });
       hideQuestionMenu();
+      addMessage(trimmed, true);
+      const status = document.createElement("p");
+      status.className = "message response-status";
+      status.setAttribute("role", "status");
+      status.textContent = "Thinking…";
+      messages.appendChild(status);
+      messages.scrollTo({ top: messages.scrollHeight, behavior: "smooth" });
+      try {
+        await new Promise((resolve) => window.setTimeout(resolve, 180));
+        addMessage(getReply(trimmed), false);
+      } catch (error) {
+        console.error("Unable to prepare chatbot response:", error);
+        addMessage("I couldn’t prepare an answer from the selected reports. Please try again.", false);
+      } finally {
+        status.remove();
+        isResponding = false;
+        questionInput.disabled = false;
+        questionInput.value = "";
+        sendButton.disabled = true;
+        clearChatButton.disabled = false;
+        assignmentPickerButton.disabled = courses.length === 0;
+        selectedAssignmentsElement.querySelectorAll("button").forEach((button) => { button.disabled = false; });
+        quickPrompts.querySelectorAll("button").forEach((button) => { button.disabled = false; });
+      }
     }
 
     function showQuestionMenu() {
-      if (!questionAnswers.length) return;
+      if (!selectedAssignments.length || !questionAnswers.length || isResponding) return;
       questionMenu.replaceChildren();
       questionAnswers.forEach((item) => {
         const option = document.createElement("button");
@@ -722,9 +868,10 @@
         option.setAttribute("role", "option");
         option.textContent = item.question;
         option.addEventListener("click", () => {
-          ask(item.question, selectedAssignments.length ? renderAnswer(item.answer) : undefined);
-          questionInput.value = "";
-          sendButton.disabled = true;
+          questionInput.value = item.question;
+          sendButton.disabled = false;
+          questionInput.focus();
+          hideQuestionMenu();
         });
         questionMenu.appendChild(option);
       });
@@ -759,6 +906,13 @@
         console.error("Unable to select chatbot assignment:", error);
       }
     });
+    assignmentOptions.addEventListener("change", updatePickerSelectionState);
+    document.getElementById("clear-chat").addEventListener("click", () => {
+      messages.replaceChildren();
+      addMessage(welcomeMessage, false);
+      questionInput.value = "";
+      sendButton.disabled = true;
+    });
 
     questionInput.addEventListener("input", () => {
       sendButton.disabled = !questionInput.value.trim();
@@ -769,15 +923,18 @@
       if (event.key === "Escape") hideQuestionMenu();
     });
 
-    quickPrompts.forEach((button) => {
-      button.addEventListener("click", () => ask(button.dataset.prompt || ""));
+    quickPrompts.querySelectorAll("button").forEach((button) => {
+      button.addEventListener("click", () => {
+        questionInput.value = button.dataset.prompt || "";
+        sendButton.disabled = !questionInput.value.trim();
+        questionInput.focus();
+        hideQuestionMenu();
+      });
     });
 
     questionForm.addEventListener("submit", (event) => {
       event.preventDefault();
       ask(questionInput.value);
-      questionInput.value = "";
-      sendButton.disabled = true;
     });
 
     document.addEventListener("click", (event) => {

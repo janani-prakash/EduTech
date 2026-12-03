@@ -75,9 +75,9 @@ Each task starts from the login screen. The steps use CS 4385 Automata Theory, b
 
 1. Open any assignment report (Task 1, steps 1–3).
 2. Click the orange **Ask AI** button in the bottom right corner.
-3. Click a suggested question (**Summarize this report**, **How did students use AI?**, **What should I follow up on?**) or type your own and hit **Send**.
-4. The assistant answers using that assignment's numbers and feedback, e.g. the top category and follow-up ideas for next time.
-5. Click **×** or **Close assistant** to hide it.
+3. Choose an assignment; sample questions then appear and fill the composer so you can edit them before clicking **Send**.
+4. The assistant answers questions supported by the selected sample reports, shows when a question is out of scope, and can compare multiple selected assignments.
+5. Remove individual assignment chips or use **Clear chat** to clear the conversation while keeping the selection.
 
 ### Task 3 (complex): view AI usage trends across the semester
 
@@ -106,7 +106,7 @@ This is a prototype, so some things are simulated:
 
 - **Hardcoded data:** every course, assignment, percentage and student quote lives in `edutech/app/data/course-data.ts` and `trend-data.ts`. Nothing comes from real students or a database.
 - **Mock login:** only the one test account works, and there's no real authentication or session. Log out just goes back to the login page.
-- **Scripted AI assistant:** the Ask AI chat matches keywords in your question and fills in canned answers from the report data. It is not connected to a real AI model, so off-topic questions get a general summary.
+- **Scripted AI assistant:** the Ask AI chat answers only supported questions using sample report data; it is not connected to a real AI model. Usage rates are reports divided by submissions, and category percentages are the reported AI-use breakdown.
 - **Section filter:** the sample data isn't split by section, so changing the section doesn't change the numbers.
 - **Desktop only:** the layout is designed for desktop and laptop screens, not phones.
 
