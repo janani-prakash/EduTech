@@ -26,7 +26,7 @@ async function SemesterContent({ params }: SemesterPageProps) {
     <>
       <AppHeader />
       <main className="dashboard">
-        <CourseHeader course={course} subtitle="Semester trends" />
+        <CourseHeader course={course} subtitle="Semester trends · all assignments" />
 
         <div className="dashboard-grid">
           <section className="dashboard-left" aria-label="Semester AI usage summary">
@@ -34,6 +34,7 @@ async function SemesterContent({ params }: SemesterPageProps) {
           </section>
 
           <FeedbackPanel
+            note="Covers the whole semester. The date and section filters don't apply here."
             title="Recurring themes"
             categories={categoryNames}
             items={course.themes.map((theme) => ({

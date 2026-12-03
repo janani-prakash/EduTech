@@ -8,9 +8,13 @@ import { courses } from "../data/course-data";
 export default function CoursesPage() {
   const router = useRouter();
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [pickedId, setPickedId] = useState("");
 
-  function openAssignment(courseId: string, assignmentId: string) {
-    router.push(`/courses/${courseId}/${assignmentId}`);
+  function toggleCourse(id: string) {
+    setSelectedCourseId(selectedCourseId === id ? null : id);
+    setQuery("");
+    setPickedId("");
   }
 
   return (
@@ -28,6 +32,9 @@ export default function CoursesPage() {
           {courses.map((course) => {
             const isSelected = selectedCourseId === course.id;
             const assignmentsId = `assignments-${course.id}`;
+            const matches = course.assignments.filter((a) =>
+              a.name.toLowerCase().includes(query.trim().toLowerCase()),
+            );
 
             return (
               <li className="course-card-item" key={course.id}>
@@ -37,15 +44,11 @@ export default function CoursesPage() {
                     type="button"
                     aria-expanded={isSelected}
                     aria-controls={assignmentsId}
-                    onClick={() =>
-                      setSelectedCourseId(isSelected ? null : course.id)
-                    }
+                    onClick={() => toggleCourse(course.id)}
                   >
                     <span className="course-code">{course.code}</span>
                     <span className="course-card-title">{course.name}</span>
-                    <span className="course-card-description">
-                      {course.description}
-                    </span>
+                    <span className="course-card-description">{course.description}</span>
                     <span className="course-card-footer">
                       {course.assignments.length} assignments
                       <span className="course-card-arrow" aria-hidden="true">
@@ -56,45 +59,46 @@ export default function CoursesPage() {
 
                   {isSelected && (
                     <div className="course-assignment-picker" id={assignmentsId}>
-                      <label htmlFor={`assignment-${course.id}`}>
-                        Choose an assignment
-                      </label>
-                      <select
-                        id={`assignment-${course.id}`}
-                        defaultValue=""
-                        onChange={(event) => {
-                          if (event.target.value) {
-                            openAssignment(course.id, event.target.value);
-                          }
-                        }}
-                      >
-                        <option value="" disabled>
-                          Select an assignment
-                        </option>
-                        {course.assignments.map((assignment) => (
-                          <option key={assignment.id} value={assignment.id}>
-                            {assignment.name}
-                          </option>
+                      <label htmlFor={`search-${course.id}`}>Open one assignment</label>
+                      <input
+                        id={`search-${course.id}`}
+                        type="search"
+                        className="assignment-search"
+                        placeholder="Search assignments"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                      />
+                      <ul className="assignment-results">
+                        {matches.length === 0 && <li className="assignment-none">No matching assignments</li>}
+                        {matches.map((a) => (
+                          <li key={a.id}>
+                            <button
+                              type="button"
+                              className={`assignment-option${pickedId === a.id ? " picked" : ""}`}
+                              aria-pressed={pickedId === a.id}
+                              onClick={() => setPickedId(a.id)}
+                            >
+                              {a.name}
+                            </button>
+                          </li>
                         ))}
-                      </select>
+                      </ul>
                       <button
                         type="button"
-                        style={{
-                          marginTop: 10,
-                          width: "100%",
-                          padding: "9px 12px",
-                          font: "inherit",
-                          fontSize: 14,
-                          fontWeight: 500,
-                          color: "#fff",
-                          background: "#4f46e5",
-                          border: "none",
-                          borderRadius: 8,
-                          cursor: "pointer",
-                        }}
+                        className="picker-primary"
+                        disabled={!pickedId}
+                        onClick={() => router.push(`/courses/${course.id}/${pickedId}`)}
+                      >
+                        Open assignment
+                      </button>
+
+                      <p className="picker-divider">or see every assignment together</p>
+                      <button
+                        type="button"
+                        className="picker-secondary"
                         onClick={() => router.push(`/courses/${course.id}`)}
                       >
-                        View semester trends
+                        View semester trends (all assignments)
                       </button>
                     </div>
                   )}
