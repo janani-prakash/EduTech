@@ -58,6 +58,11 @@ function categories(
 
 export const categoryNames = categories(0, 0, 0, 0).map((category) => category.name);
 
+// One color per category, shared by the charts and the feedback/theme tags.
+export const categoryColorByName: Record<string, string> = Object.fromEntries(
+  categories(0, 0, 0, 0).map((category) => [category.name, category.color]),
+);
+
 export const courses: Course[] = [
   {
     id: "cs-4385",
@@ -77,6 +82,7 @@ export const courses: Course[] = [
           { student: "Student 1", category: "Clarifying concepts", message: "Asked AI to explain the difference between a DFA and an NFA using a small example." },
           { student: "Student 2", category: "Checking work", message: "Traced a few test strings through my DFA with AI to make sure it rejected the ones it should." },
           { student: "Student 3", category: "Brainstorming", message: "Explored possible state designs for the \"ends in 01\" language, then built and justified my own machine." },
+          { student: "Student 4", category: "Drafting answers", message: "Had AI suggest how to word why my DFA accepts strings ending in 01, then rewrote the explanation myself." },
         ],
       },
       {
@@ -90,6 +96,7 @@ export const courses: Course[] = [
           { student: "Student 1", category: "Clarifying concepts", message: "Had AI walk through the subset construction so I could explain converting an NFA to a DFA in my own words." },
           { student: "Student 2", category: "Brainstorming", message: "Compared a few choices of string for my pumping-lemma proof before choosing one." },
           { student: "Student 3", category: "Checking work", message: "Asked AI to spot a missing case in my regular expression for strings with an even number of a's." },
+          { student: "Student 4", category: "Drafting answers", message: "Asked AI for an outline of my pumping-lemma proof, then wrote the full argument myself." },
         ],
       },
       {
@@ -103,6 +110,7 @@ export const courses: Course[] = [
           { student: "Student 1", category: "Clarifying concepts", message: "Used AI to revisit the pumping lemma on a practice problem after the lecture notes didn't click." },
           { student: "Student 2", category: "Brainstorming", message: "Asked for ways to structure a proof, then wrote the answer independently." },
           { student: "Student 3", category: "Checking work", message: "Checked a state diagram for a missing transition and verified the fix myself." },
+          { student: "Student 4", category: "Drafting answers", message: "Had AI draft an answer to a practice question, then compared it with mine to find gaps before the exam." },
         ],
       },
     ],
@@ -131,6 +139,7 @@ export const courses: Course[] = [
           { student: "Student 1", category: "Brainstorming", message: "Used AI to compare project questions and narrow our team to one we could answer with our data." },
           { student: "Student 2", category: "Drafting answers", message: "Asked for a clearer outline for the methods section, then wrote it using our actual process." },
           { student: "Student 3", category: "Checking work", message: "Had AI review chart labels for clarity and checked each suggestion against the source data." },
+          { student: "Student 4", category: "Clarifying concepts", message: "Asked AI to explain when to use a t-test instead of a chi-square test for our variables." },
         ],
       },
       {
@@ -144,6 +153,7 @@ export const courses: Course[] = [
           { student: "Student 1", category: "Brainstorming", message: "Brainstormed ways to divide the remaining analysis tasks across our project group." },
           { student: "Student 2", category: "Checking work", message: "Asked AI to check whether the percentages in my progress summary added up correctly." },
           { student: "Student 3", category: "Clarifying concepts", message: "Got a plain-language explanation of the sampling limitation I needed to discuss." },
+          { student: "Student 4", category: "Drafting answers", message: "Had AI help word our progress summary, then edited it to match what our group actually finished." },
         ],
       },
       {
@@ -157,6 +167,7 @@ export const courses: Course[] = [
           { student: "Student 1", category: "Clarifying concepts", message: "Asked AI to distinguish correlation from causation with an example from class." },
           { student: "Student 2", category: "Checking work", message: "Used AI to verify a confidence-interval calculation, then recomputed it by hand." },
           { student: "Student 3", category: "Brainstorming", message: "Generated a few examples to help remember when a median is more useful than a mean." },
+          { student: "Student 4", category: "Drafting answers", message: "Had AI draft a sample explanation of a box plot, then rewrote it in my own words to study." },
         ],
       },
     ],
@@ -185,6 +196,7 @@ export const courses: Course[] = [
           { student: "Student 1", category: "Clarifying concepts", message: "Asked how to show a one-to-many relationship and compared the explanation with the rubric." },
           { student: "Student 2", category: "Checking work", message: "Had AI check whether every foreign key in my diagram pointed to an existing entity." },
           { student: "Student 3", category: "Brainstorming", message: "Used AI to list edge cases for our library-loan scenario before updating the diagram." },
+          { student: "Student 4", category: "Drafting answers", message: "Used AI to draft the written assumptions for my diagram, then revised them to fit our scenario." },
         ],
       },
       {
@@ -198,6 +210,7 @@ export const courses: Course[] = [
           { student: "Student 1", category: "Clarifying concepts", message: "Asked for another explanation of total versus partial specialization with a new example." },
           { student: "Student 2", category: "Brainstorming", message: "Explored whether the scenario needed a weak entity before making the final design choice." },
           { student: "Student 3", category: "Checking work", message: "Used AI to look for attributes that might belong on a relationship instead of an entity." },
+          { student: "Student 4", category: "Drafting answers", message: "Had AI draft a description of my specialization hierarchy, then corrected it to match my diagram." },
         ],
       },
       {
@@ -211,6 +224,7 @@ export const courses: Course[] = [
           { student: "Student 1", category: "Checking work", message: "Asked AI to review my CREATE TABLE statements for missing constraints and checked each one." },
           { student: "Student 2", category: "Clarifying concepts", message: "Got help understanding why a composite key fit the table better than a single-column key." },
           { student: "Student 3", category: "Drafting answers", message: "Used a suggested SQL syntax pattern as a reference, then adapted and tested the script." },
+          { student: "Student 4", category: "Brainstorming", message: "Brainstormed with AI which columns needed CHECK constraints before writing the script." },
         ],
       },
       {
@@ -224,6 +238,7 @@ export const courses: Course[] = [
           { student: "Student 1", category: "Checking work", message: "Had AI help trace why my generated records violated a foreign-key constraint." },
           { student: "Student 2", category: "Drafting answers", message: "Used a short code example to get started with Faker, then tailored fields to my schema." },
           { student: "Student 3", category: "Brainstorming", message: "Asked for realistic test-data cases, including empty values and duplicate-looking names." },
+          { student: "Student 4", category: "Clarifying concepts", message: "Asked AI to explain how setting a Faker seed makes the generated data repeatable." },
         ],
       },
     ],
