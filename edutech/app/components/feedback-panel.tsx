@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
+import { categoryColorByName } from "../data/course-data";
 
 export type FeedbackPanelItem = {
   heading: string;
@@ -37,23 +38,34 @@ export default function FeedbackPanel({ title, items, categories, note }: Props)
             value={categoryFilter}
             onChange={(event) => setCategoryFilter(event.target.value)}
           >
-            <option>View all</option>
-            {categories.map((category) => (
-              <option key={category}>{category}</option>
-            ))}
+            <option value="View all">View all ({items.length})</option>
+            {categories.map((category) => {
+              const count = items.filter((item) => item.category === category).length;
+              // Empty categories can't be picked, so the filter never leads to a blank list.
+              return (
+                <option key={category} value={category} disabled={count === 0}>
+                  {category} ({count})
+                </option>
+              );
+            })}
           </select>
         </label>
       </div>
 
       {note && <p className="feedback-note">{note}</p>}
-      
+
       {visibleItems.length > 0 ? (
         <ul className="feedback-list">
           {visibleItems.map((item) => (
             <li className="feedback-card" key={item.heading}>
               <div className="feedback-card-heading">
                 <h3>{item.heading}</h3>
-                <span className="category-tag">{item.category}</span>
+                <span
+                  className="category-tag"
+                  style={{ "--tag-color": categoryColorByName[item.category] } as CSSProperties}
+                >
+                  {item.category}
+                </span>
               </div>
               <p>{item.text}</p>
             </li>

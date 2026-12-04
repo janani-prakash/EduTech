@@ -66,9 +66,9 @@ Each task starts from the login screen. The steps use CS 4385 Automata Theory, b
 2. On **Your courses**, click the **+** on the CS 4385 card to expand it.
 3. Pick **Exam 1** from the **Choose an assignment** dropdown.
 4. The assignment report opens. You'll see:
-   - **AI usage by category**: a donut chart splitting AI use into clarifying concepts, brainstorming, checking work and drafting answers
-   - **Overall stat**: e.g. 68% of students reported using AI (34 of 50 submissions)
-   - **Student Feedback**: anonymized quotes on how students used AI. Use the **View all** dropdown to filter by category.
+   - **AI usage by category**: a donut chart splitting the submissions that reported AI use into clarifying concepts, brainstorming, checking work and drafting answers. The center shows how many reports the chart covers; each report counts once, so the categories add up to 100%.
+   - **Overall stat**: e.g. 68% of submissions reported using AI (34 of 50)
+   - **Student Feedback**: anonymized example comments, tagged in the same colors as the chart. The **View all** dropdown filters by category and shows how many comments each category has.
 5. Switch assignments any time with the dropdown at the top right.
 
 ### Task 2 (moderate): use the AI assistant to act on an assignment's results
@@ -82,7 +82,7 @@ Each task starts from the login screen. The steps use CS 4385 Automata Theory, b
 ### Task 3 (complex): view AI usage trends across the semester
 
 1. On **Your courses**, expand a course card and click **View semester trends**. You can also pick **All assignments** in the top right dropdown on any report page.
-2. The **AI usage across the semester** chart shows AI usage per assignment, with the semester average, peak and lowest below it.
+2. The **AI usage across the semester** chart shows the percent of submissions that reported AI use for each assignment, in due-date order, with the change from the previous assignment. Below it are the average, the change from first to latest assignment, and a table comparing category breakdowns across assignments (click an assignment name to open its report).
 3. Click the date range button (e.g. **Aug 24 – Dec 11, 2026**) to filter. Choose **This week**, **This month**, **Entire semester** or **Custom** dates, pick a **Section**, then click **Apply**.
 4. **Recurring themes** on the right sums up patterns across the course's assignments. Filter by category with **View all**.
 5. Click an assignment in the header dropdown to drill back into its report, or **Back to courses** to switch courses.
@@ -95,7 +95,7 @@ Click **Log out** in the top right at any time to return to the login screen.
 | --- | --- | --- |
 | Login | `/` | Username/password form plus placeholder SSO buttons |
 | Your courses | `/courses` | 3 course cards; expand one to pick an assignment or open semester trends |
-| Semester trends | `/courses/<course>` | Bar chart of AI usage per assignment, date and section filter, recurring themes |
+| Semester trends | `/courses/<course>` | Bar chart of AI usage per assignment with changes over time, category comparison table, date and section filter, recurring themes |
 | Assignment report | `/courses/<course>/<assignment>` | Category donut chart, overall usage stat, student feedback, Ask AI assistant |
 
 Sample courses: CS 4385 Automata Theory (3 assignments), CS 3346 Python for Biobehavioral Data Science (3), and CS 4347 Database Systems (4).
