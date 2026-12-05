@@ -917,16 +917,6 @@ input {
   transform: translateY(-70%) rotate(45deg);
 }
 
-.assistant {
-  position: fixed;
-  z-index: 20;
-  right: 24px;
-  bottom: 24px;
-  display: flex;
-  align-items: flex-end;
-  flex-direction: column;
-  gap: 12px;
-}
 
 .feedback-heading-group {
   display: flex;
@@ -945,28 +935,7 @@ input {
   font-weight: 600;
 }
 
-.assistant-toggle {
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 0 19px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--brand-orange);
-  box-shadow: 0 6px 20px rgb(150 75 0 / 22%);
-  color: #fff;
-  cursor: pointer;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 650;
-  text-decoration: none;
-}
 
-.assistant-toggle:hover {
-  background: var(--brand-orange-hover);
-}
 
 @media (max-width: 800px) {
   .dashboard {
@@ -1003,15 +972,7 @@ input {
     padding: 18px;
   }
 
-  .assistant {
-    right: 14px;
-    bottom: 14px;
-  }
 
-  .assistant-panel {
-    width: calc(100vw - 28px);
-    max-height: min(580px, calc(100svh - 86px));
-  }
 }
 
 .feedback-note { margin: 0 0 12px; font-size: 12px; color: var(--text-secondary); }
@@ -1027,3 +988,128 @@ input {
 .picker-primary:disabled { background: #c7c9d1; border-color: #c7c9d1; cursor: not-allowed; }
 .picker-secondary { color: #4f46e5; background: #fff; border: 1px solid #4f46e5; }
 .picker-divider { margin: 14px 0 8px; font-size: 12px; color: #6b7280; text-align: center; }
+/* header actions: assignment picker + ask ai, side by side */
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.assignment-select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.assignment-select-label {
+  color: #4b5060;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ask ai button, lives in the header so it never covers a card */
+.ask-ai-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--brand-orange);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.ask-ai-button:hover { background: var(--brand-orange-hover); }
+.ask-ai-button[aria-expanded="true"] { background: #a85300; }
+.ask-ai-scope { font-weight: 500; }
+
+/* side panel */
+.ask-ai-panel {
+  position: fixed;
+  z-index: 30;
+  top: 64px;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  width: min(440px, 100vw);
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  background: #f6f7f9;
+  box-shadow: -10px 0 30px rgb(24 30 55 / 10%);
+}
+
+.ask-ai-panel[hidden] { display: none; }
+
+.ask-ai-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+}
+
+.ask-ai-panel-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.ask-ai-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+
+.ask-ai-context-label { color: var(--text-secondary); }
+
+.ask-ai-chip {
+  padding: 3px 9px;
+  border: 1px solid var(--brand-green-border);
+  border-radius: 999px;
+  background: var(--brand-green-soft);
+  color: var(--brand-green-dark);
+  font-weight: 600;
+}
+
+.ask-ai-close {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: #4b5060;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ask-ai-close:hover { background: #f6f7f9; }
+
+.ask-ai-frame {
+  width: 100%;
+  flex: 1;
+  border: 0;
+  background: #f6f7f9;
+}
+
+/* wide screens: make room for the panel instead of covering the dashboard */
+@media (min-width: 1100px) {
+  body.assistant-open .dashboard { padding-right: 460px; }
+}
+
+@media (max-width: 800px) {
+  .dashboard-actions { width: 100%; }
+}
