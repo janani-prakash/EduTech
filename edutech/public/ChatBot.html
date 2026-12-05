@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f6f7f9" />
-  <title>Report assistant | EduTech</title>
+  <title>Ask AI | EduTech</title>
   <style>
     :root {
       color-scheme: light;
@@ -442,6 +442,41 @@
     .response-status { color: var(--text-secondary); font-style: italic; }
     .dialog-submit:disabled { background: #bdc9c0; cursor: not-allowed; }
 
+    .back-link {
+      margin-left: auto;
+      color: var(--brand-green-dark);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .composer input:disabled { background: #f3f4f7; cursor: not-allowed; }
+
+    /* embed mode: inside the dashboard side panel, so drop page chrome */
+    body.embed { min-width: 0; min-height: 0; }
+    body.embed .topbar, body.embed .intro { display: none; }
+    body.embed main { width: 100%; height: 100vh; min-height: 0; padding: 0; }
+    /* fixed height so only the messages scroll and the composer stays put */
+    body.embed .chat-card {
+      height: 100vh;
+      min-height: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    /* the side panel already shows the title + context, keep badge and clear chat */
+    body.embed .chat-header { min-height: 0; justify-content: flex-end; padding: 10px 16px; }
+    body.embed .chat-header > div:first-child { display: none; }
+    body.embed .local-badge { max-width: none; white-space: nowrap; }
+    /* panel header already says what's in use */
+    body.embed .file-status { display: none; }
+    body.embed .messages { min-height: 120px; padding: 16px; }
+    body.embed .chat-card > :not(.messages) { flex-shrink: 0; }
+    body.embed .quick-prompts, body.embed .selected-assignments, body.embed .scope-note { padding-left: 16px; padding-right: 16px; }
+    body.embed .upload-panel, body.embed .composer { padding-left: 16px; padding-right: 16px; }
+    body.embed .question-menu { left: 16px; right: 16px; }
+
     @media (max-width: 560px) {
       .topbar { height: 58px; }
       main {
@@ -467,19 +502,20 @@
   <header class="topbar">
     <span class="logo" aria-hidden="true">E</span>
     <span>EduTech</span>
+    <a class="back-link" id="back-link" href="/courses"><span aria-hidden="true">←</span> Back to dashboard</a>
   </header>
 
   <main>
     <section class="intro" aria-labelledby="page-title">
       <p class="eyebrow">INSTRUCTOR DASHBOARD</p>
-      <h1 id="page-title">AI report assistant</h1>
+      <h1 id="page-title">Ask AI</h1>
       <p class="intro-copy">Choose one or more assignments to explore reported AI usage, category breakdowns, and student feedback.</p>
     </section>
 
-    <section class="chat-card" aria-label="AI report assistant">
+    <section class="chat-card" aria-label="Ask AI">
       <header class="chat-header">
         <div>
-          <h2>Report assistant</h2>
+          <h2>Ask AI</h2>
           <p id="assistant-context">Choose an assignment to get started.</p>
         </div>
         <div class="header-actions">
@@ -489,9 +525,7 @@
       </header>
 
       <div class="messages" id="messages" aria-live="polite" aria-relevant="additions">
-        <p class="message">
-          Hello! Choose an assignment to ask about its reported AI usage, category breakdown, or student feedback. I can only answer questions supported by the selected sample reports.
-        </p>
+        <p class="message response-status" role="status">Loading assignments…</p>
       </div>
 
       <div class="quick-prompts" id="quick-prompts" aria-label="Sample questions" hidden>
@@ -516,8 +550,9 @@
           name="question"
           type="text"
           autocomplete="off"
-          placeholder="Ask about the selected assignment..."
+          placeholder="Choose an assignment first"
           aria-label="Ask about the selected assignment"
+          disabled
           aria-haspopup="listbox"
           aria-controls="question-menu"
           aria-expanded="false"
@@ -570,7 +605,81 @@
     let questionAnswers = [];
     let isResponding = false;
 
-    const welcomeMessage = "Hello! Choose an assignment to ask about its reported AI usage, category breakdown, or student feedback. I can only answer questions supported by the selected sample reports.";
+    // context passed in from the dashboard, e.g. ?embed=1&course=cs-4385&assignments=exam-1
+    const params = new URLSearchParams(window.location.search);
+    const isEmbedded = params.get("embed") === "1";
+    const startCourseId = params.get("course") || "";
+    const startAssignmentIds = (params.get("assignments") || "").split(",").filter(Boolean);
+    if (isEmbedded) document.body.classList.add("embed");
+
+    // standalone page: back link goes to the dashboard it came from
+    if (startCourseId) {
+      document.getElementById("back-link").href = startAssignmentIds.length === 1
+        ? `/courses/${encodeURIComponent(startCourseId)}/${encodeURIComponent(startAssignmentIds[0])}`
+        : `/courses/${encodeURIComponent(startCourseId)}`;
+    }
+
+    function selectionLabel() {
+      const names = selectedAssignments.map(({ course, assignment }) => `${course.code} · ${assignment.name}`);
+      if (names.length === 0) return "";
+      if (names.length === 1) return names[0];
+      // all from one course, e.g. "CS 4385 · 3 assignments"
+      const codes = new Set(selectedAssignments.map(({ course }) => course.code));
+      return codes.size === 1 ? `${[...codes][0]} · ${names.length} assignments` : `${names.length} assignments selected`;
+    }
+
+    // greeting matches what's actually loaded
+    function welcomeMessage() {
+      const label = selectionLabel();
+      if (!label) {
+        return "Hello! Choose an assignment below to ask about its reported AI usage, category breakdown, or student feedback. I can only answer questions supported by the selected sample reports.";
+      }
+      const compareTip = selectedAssignments.length > 1 ? " You can also ask me to compare them." : "";
+      return `Hello! I'm using ${label}. Ask about reported usage, the category breakdown, student feedback, or follow-up ideas.${compareTip} I can only answer from the selected sample reports.`;
+    }
+
+    // no assignment = no typing, so questions can't go out without context
+    function updateComposer() {
+      const hasSelection = selectedAssignments.length > 0;
+      questionInput.disabled = !hasSelection || isResponding;
+      questionInput.placeholder = hasSelection
+        ? `Ask about ${selectionLabel()}...`
+        : "Choose an assignment first";
+      sendButton.disabled = !hasSelection || isResponding || !questionInput.value.trim();
+      if (!hasSelection) hideQuestionMenu();
+    }
+
+    // tell the dashboard panel what we're using so its chip stays in sync
+    function notifyParent() {
+      if (window.parent === window) return;
+      window.parent.postMessage(
+        { type: "edutech-assistant-context", label: selectionLabel() },
+        window.location.origin,
+      );
+    }
+
+    // preselect from the url, rejecting assignments that aren't in that course
+    function applyStartSelection() {
+      if (!startCourseId) return null;
+      const course = courses.find((item) => item.id === startCourseId);
+      if (!course) {
+        return "I couldn't find that course, so nothing is selected yet. Choose assignments below.";
+      }
+      const valid = startAssignmentIds.filter((id) => course.assignments.some((item) => item.id === id));
+      const invalid = startAssignmentIds.filter((id) => !valid.includes(id));
+      selectedAssignments = valid.map((id) => ({
+        course,
+        assignment: course.assignments.find((item) => item.id === id),
+      }));
+      valid.forEach((id) => {
+        const checkbox = assignmentOptions.querySelector(`input[value="${course.id}/${id}"]`);
+        if (checkbox) checkbox.checked = true;
+      });
+      if (invalid.length) {
+        return `${invalid.length === 1 ? "One assignment isn't" : `${invalid.length} assignments aren't`} part of ${course.code}, so I left ${invalid.length === 1 ? "it" : "them"} out. Choose assignments below to change the selection.`;
+      }
+      return null;
+    }
 
     function addMessage(text, isUser) {
       const message = document.createElement("p");
@@ -628,11 +737,16 @@
           });
           assignmentOptions.appendChild(group);
         });
+        const startWarning = applyStartSelection();
         updatePickerSelectionState();
         assignmentPickerButton.disabled = false;
         updateAssignmentContext();
+        messages.replaceChildren();
+        addMessage(welcomeMessage(), false);
+        if (startWarning) addMessage(startWarning, false);
       } catch (error) {
         assignmentStatus.textContent = "Could not load course assignments";
+        messages.replaceChildren();
         addMessage("I couldn’t load assignment data. Refresh the page and try again.", false);
         console.error("Unable to load chatbot course data:", error);
       }
@@ -665,11 +779,13 @@
     }
 
     function updateAssignmentContext() {
-      const names = selectedAssignments.map(({ course, assignment }) => `${course.code} · ${assignment.name}`);
-      const label = names.length === 1 ? names[0] : `${names.length} assignments selected`;
-      assignmentStatus.textContent = names.length ? label : "Choose one or more assignments to load their report data";
-      assistantContext.textContent = names.length ? `Using ${label}` : "Choose an assignment to get started.";
-      quickPrompts.hidden = names.length === 0;
+      const label = selectionLabel();
+      assignmentStatus.textContent = label ? `Using ${label}` : "Choose one or more assignments to load their report data";
+      assistantContext.textContent = label ? `Using ${label}` : "Choose an assignment to get started.";
+      assignmentPickerButton.textContent = label ? "Change assignments" : "Choose assignments";
+      quickPrompts.hidden = !label;
+      updateComposer();
+      notifyParent();
       selectedAssignmentsElement.replaceChildren();
       selectedAssignments.forEach(({ course, assignment }) => {
         const chip = document.createElement("span");
@@ -848,9 +964,8 @@
       } finally {
         status.remove();
         isResponding = false;
-        questionInput.disabled = false;
         questionInput.value = "";
-        sendButton.disabled = true;
+        updateComposer();
         clearChatButton.disabled = false;
         assignmentPickerButton.disabled = courses.length === 0;
         selectedAssignmentsElement.querySelectorAll("button").forEach((button) => { button.disabled = false; });
@@ -909,14 +1024,12 @@
     assignmentOptions.addEventListener("change", updatePickerSelectionState);
     document.getElementById("clear-chat").addEventListener("click", () => {
       messages.replaceChildren();
-      addMessage(welcomeMessage, false);
+      addMessage(welcomeMessage(), false);
       questionInput.value = "";
-      sendButton.disabled = true;
+      updateComposer();
     });
 
-    questionInput.addEventListener("input", () => {
-      sendButton.disabled = !questionInput.value.trim();
-    });
+    questionInput.addEventListener("input", updateComposer);
     questionInput.addEventListener("focus", showQuestionMenu);
     questionInput.addEventListener("click", showQuestionMenu);
     questionInput.addEventListener("keydown", (event) => {
@@ -940,6 +1053,13 @@
     document.addEventListener("click", (event) => {
       if (!questionMenu.contains(event.target) && event.target !== questionInput) hideQuestionMenu();
     });
+
+    // esc inside the side panel closes it (unless it's closing the menu or picker first)
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !isEmbedded) return;
+      if (!questionMenu.hidden || assignmentDialog.open) return;
+      window.parent.postMessage({ type: "edutech-assistant-close" }, window.location.origin);
+    }, true);
 
     loadCourses();
     loadQuestions();

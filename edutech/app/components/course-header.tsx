@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Course } from "../data/course-data";
+import AiAssistant from "./ai-assistant";
 
 type Props = {
   course: Course;
@@ -13,6 +14,11 @@ type Props = {
 
 export default function CourseHeader({ course, subtitle, assignmentId = "" }: Props) {
   const router = useRouter();
+  const assignment = course.assignments.find((item) => item.id === assignmentId);
+
+  // ask ai starts on this assignment, or every assignment on semester trends
+  const assistantIds = assignment ? [assignment.id] : course.assignments.map((item) => item.id);
+  const assistantScope = assignment ? assignment.name : "all assignments";
 
   return (
     <header className="dashboard-header">
@@ -27,27 +33,33 @@ export default function CourseHeader({ course, subtitle, assignmentId = "" }: Pr
         </div>
       </div>
 
-      <label className="assignment-select-wrap" htmlFor="assignment-select">
-        <span className="visually-hidden">Switch assignment</span>
-        <select
-          id="assignment-select"
-          value={assignmentId}
-          onChange={(event) =>
-            router.push(
-              event.target.value
-                ? `/courses/${course.id}/${event.target.value}`
-                : `/courses/${course.id}`,
-            )
-          }
-        >
-          <option value="">Semester trends (all assignments)</option>
-          {course.assignments.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="dashboard-actions">
+        <label className="assignment-select-field" htmlFor="assignment-select">
+          <span className="assignment-select-label">Assignment</span>
+          <span className="assignment-select-wrap">
+            <select
+              id="assignment-select"
+              value={assignmentId}
+              onChange={(event) =>
+                router.push(
+                  event.target.value
+                    ? `/courses/${course.id}/${event.target.value}`
+                    : `/courses/${course.id}`,
+                )
+              }
+            >
+              <option value="">Semester trends (all assignments)</option>
+              {course.assignments.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </span>
+        </label>
+
+        <AiAssistant course={course} assignmentIds={assistantIds} scopeLabel={assistantScope} />
+      </div>
     </header>
   );
 }

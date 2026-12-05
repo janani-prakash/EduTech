@@ -109,18 +109,6 @@ export default function AssignmentDashboard({ course, assignment }: Props) {
           }))}
         />
       </div>
-
-      <aside className="assistant">
-        <a
-          className="assistant-toggle"
-          href="/ChatBot.html"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span aria-hidden="true">✦</span>
-          Ask AI
-        </a>
-      </aside>
       </main>
     </>
   );
