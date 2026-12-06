@@ -15,6 +15,16 @@
   --border: #e0e3e9;
 }
 
+.courses-empty {
+  margin: 18px 0 0;
+  padding: 20px;
+  border: 1px dashed #dfe2e9;
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  text-align: center;
+}
+
 body {
   margin: 0;
   font-family: system-ui, "Segoe UI", sans-serif;
@@ -73,7 +83,11 @@ input {
   font-size: 14px;
   border: 1px solid #d9dce3;
   border-radius: 8px;
+  background: #fff;
+  color: var(--text-primary);
 }
+
+input:placeholder-shown { border-color: #d9dce3; }
 
 .btn {
   display: block;
@@ -428,6 +442,51 @@ input {
   background: #fff;
 }
 
+.feedback-card-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.feedback-card-summary::-webkit-details-marker { display: none; }
+
+.feedback-card-summary::after {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: "";
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 120ms ease;
+}
+
+.feedback-card[open] .feedback-card-summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.feedback-card-summary .feedback-card-heading { margin: 0; }
+
+.feedback-expand-label {
+  flex: 0 0 auto;
+  color: var(--brand-green-dark);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.feedback-card[open] .feedback-expand-label { display: none; }
+.feedback-collapse-label { display: none; }
+.feedback-card[open] .feedback-collapse-label { display: inline; }
+
+.feedback-card .feedback-report {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e3e5ea;
+}
+
 .feedback-card-heading {
   display: flex;
   flex-wrap: wrap;
@@ -669,6 +728,138 @@ input {
   border-color: var(--brand-green-border);
   background: var(--brand-green-soft);
   color: var(--brand-green-dark);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-action {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 13px;
+  border: 1px solid #dfe2e9;
+  border-radius: 9px;
+  background: #fff;
+  color: #4b5060;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.header-action:hover,
+.header-action[aria-expanded="true"] {
+  border-color: var(--brand-green-border);
+  background: var(--brand-green-soft);
+  color: var(--brand-green-dark);
+}
+
+.utility-backdrop {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(17 24 39 / 45%);
+}
+
+.utility-dialog {
+  width: min(460px, 100%);
+  max-height: min(80svh, 680px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid #e0e3e9;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--text-primary);
+  box-shadow: 0 18px 48px rgb(22 29 44 / 22%);
+}
+
+.utility-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.utility-dialog-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.utility-dialog-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.help-content h3 {
+  margin: 18px 0 4px;
+  font-size: 14px;
+}
+
+.help-content h3:first-child { margin-top: 0; }
+.help-content p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+
+.settings-content {
+  display: grid;
+  gap: 18px;
+}
+
+.settings-fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.settings-fieldset legend {
+  padding: 0 5px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.settings-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.settings-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border-radius: 3px;
+  accent-color: var(--brand-green);
+}
+
+.settings-hint {
+  margin: -4px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
 }
 
 .courses-content {
@@ -1103,6 +1294,110 @@ input {
   flex: 1;
   border: 0;
   background: #f6f7f9;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --text-primary: #edf0f6;
+  --text-secondary: #b1bac8;
+  --border: #3a4352;
+  --brand-green-soft: #1e3c31;
+  --brand-green-border: #426d58;
+  --brand-green-dark: #9bd3ae;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .courses-page,
+html[data-theme="dark"] .dashboard,
+html[data-theme="dark"] .ask-ai-panel,
+html[data-theme="dark"] .ask-ai-frame {
+  background: #141a24;
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .courses-brand,
+html[data-theme="dark"] .course-card,
+html[data-theme="dark"] .ask-ai-panel-header,
+html[data-theme="dark"] .utility-dialog,
+html[data-theme="dark"] .utility-dialog-close,
+html[data-theme="dark"] .header-action,
+html[data-theme="dark"] .logout-button,
+html[data-theme="dark"] .feedback-filter-wrap select,
+html[data-theme="dark"] .exam-select-wrap select,
+html[data-theme="dark"] .course-assignment-picker select,
+html[data-theme="dark"] .assignment-select-wrap select,
+html[data-theme="dark"] .ask-ai-close {
+  border-color: #3a4352;
+  background: #202735;
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] .feedback-card,
+html[data-theme="dark"] .course-assignment-picker,
+html[data-theme="dark"] .assignment-option,
+html[data-theme="dark"] .picker-secondary,
+html[data-theme="dark"] .assignment-results {
+  border-color: #3a4352;
+  background: #202735;
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .dashboard-title h1,
+html[data-theme="dark"] .dashboard-title p,
+html[data-theme="dark"] .dashboard-heading h1,
+html[data-theme="dark"] .usage-panel h2,
+html[data-theme="dark"] .feedback-header h2,
+html[data-theme="dark"] .feedback-card h3,
+html[data-theme="dark"] .category-legend li,
+html[data-theme="dark"] .category-legend strong,
+html[data-theme="dark"] .usage-description,
+html[data-theme="dark"] .brand-link,
+html[data-theme="dark"] .courses-intro h1,
+html[data-theme="dark"] .course-card-title,
+html[data-theme="dark"] .course-assignment-picker label,
+html[data-theme="dark"] .assignment-select-label {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .course-card-description,
+html[data-theme="dark"] .courses-intro > p:last-child,
+html[data-theme="dark"] .dashboard-course-code,
+html[data-theme="dark"] .sub,
+html[data-theme="dark"] .divider,
+html[data-theme="dark"] .other-label {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .course-card,
+html[data-theme="dark"] .feedback-card,
+html[data-theme="dark"] .utility-dialog,
+html[data-theme="dark"] .settings-fieldset,
+html[data-theme="dark"] .courses-empty {
+  border-color: #3a4352;
+}
+
+html[data-theme="dark"] .feedback-sample-label {
+  background: #303949;
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .category-tag {
+  background: color-mix(in srgb, var(--tag-color, var(--brand-green)) 25%, #202735);
+  color: #f0f3f8;
+}
+
+html[data-theme="dark"] .feedback-card .feedback-report {
+  border-color: #3a4352;
+}
+
+html[data-theme="dark"] .course-tab:hover,
+html[data-theme="dark"] .assignment-option:hover,
+html[data-theme="dark"] .ask-ai-close:hover {
+  background: #303949;
 }
 
 /* wide screens: make room for the panel instead of covering the dashboard */

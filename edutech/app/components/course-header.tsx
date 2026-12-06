@@ -27,8 +27,7 @@ export default function CourseHeader({ course, subtitle, assignmentId = "" }: Pr
           <span aria-hidden="true">←</span> Back to courses
         </Link>
         <div className="dashboard-title">
-          <span className="dashboard-course-code">COURSE</span>
-          <h1>{course.code}</h1>
+          <h1>{course.code}: {course.name}</h1>
           <p>{subtitle}</p>
         </div>
       </div>

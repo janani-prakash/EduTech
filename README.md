@@ -24,10 +24,10 @@ The easiest way to use EduTech is the live URL above. All you need is a browser 
 | --- | --- |
 | Browser | Latest Chrome, Edge, Firefox or Safari |
 | Screen | Desktop or laptop, 1280 px wide or more works best (not built for phones) |
-| Test username | `rivera@utdallas.edu` |
+| Test UTD email | `rivera@utdallas.edu` |
 | Test password | `password123` |
 
-The "Sign in with UT Dallas", Google and Microsoft buttons are just for show. Use the username and password form to get in.
+Sign in with the UTD email and password form. Only the test account listed above works in this prototype; there is no Google, Microsoft or UT Dallas single sign-on.
 
 ## Running it locally
 
@@ -68,7 +68,7 @@ Each task starts from the login screen. The steps use CS 4385 Automata Theory, b
 4. The assignment report opens. You'll see:
    - **AI usage by category**: a donut chart splitting the submissions that reported AI use into clarifying concepts, brainstorming, checking work and drafting answers. The center shows how many reports the chart covers; each report counts once, so the categories add up to 100%.
    - **Overall stat**: e.g. 68% of submissions reported using AI (34 of 50)
-   - **Student Feedback**: anonymized example comments, tagged in the same colors as the chart. The **View all** dropdown filters by category and shows how many comments each category has.
+   - **Student Feedback**: anonymous sample reports, tagged in the same colors as the chart. Expand an entry to read its comment; the **View all** dropdown filters by category.
 5. Switch assignments any time with the dropdown at the top right.
 
 ### Task 2 (moderate): use the AI assistant to act on an assignment's results
@@ -87,14 +87,14 @@ Each task starts from the login screen. The steps use CS 4385 Automata Theory, b
 4. **Recurring themes** on the right sums up patterns across the course's assignments. Filter by category with **View all**.
 5. Click an assignment in the header dropdown to drill back into its report, or **Back to courses** to switch courses.
 
-Click **Log out** in the top right at any time to return to the login screen.
+Use **Help** for a short FAQ, **Settings** to switch color theme or show/hide sample courses, and **Log out** to return to the login screen. These preferences are saved in your browser.
 
 ## Pages at a glance
 
 | Page | URL path | What's on it |
 | --- | --- | --- |
-| Login | `/` | Username/password form plus placeholder SSO buttons |
-| Your courses | `/courses` | 3 course cards; expand one to pick an assignment or open semester trends |
+| Login | `/` | UTD email/password form with a description of the instructor dashboard |
+| Your courses | `/courses` | Sample course cards; expand one to pick an assignment or open semester trends |
 | Semester trends | `/courses/<course>` | Bar chart of AI usage per assignment with changes over time, category comparison table, date and section filter, recurring themes |
 | Assignment report | `/courses/<course>/<assignment>` | Category donut chart, overall usage stat, student feedback, Ask AI assistant |
 
@@ -105,6 +105,7 @@ Sample courses: CS 4385 Automata Theory (3 assignments), CS 3346 Python for Biob
 This is a prototype, so some things are simulated:
 
 - **Hardcoded data:** every course, assignment, percentage and student quote lives in `edutech/app/data/course-data.ts` and `trend-data.ts`. Nothing comes from real students or a database.
+- **Sample reports:** expanded individual reports are anonymous example comments only, not full student submissions. Settings can show or hide the built-in sample courses; it cannot create real courses.
 - **Mock login:** only the one test account works, and there's no real authentication or session. Log out just goes back to the login page.
 - **Scripted AI assistant:** the Ask AI chat answers only supported questions using sample report data; it is not connected to a real AI model. Usage rates are reports divided by submissions, and category percentages are the reported AI-use breakdown.
 - **Section filter:** the sample data isn't split by section, so changing the section doesn't change the numbers.
@@ -117,5 +118,5 @@ This is a prototype, so some things are simulated:
 | `Could not read package.json` | You're in the repo root. Run `cd edutech` first. |
 | `Port 3000 is in use` | Next.js picks another port (like 3001). Open the URL it prints. |
 | Node version error | Install Node 20 or newer, reopen the terminal, and rerun `npm install`. |
-| "Username or password is incorrect" | Use exactly `rivera@utdallas.edu` / `password123`. The SSO buttons don't log you in. |
+| "That email or password is incorrect" | Use exactly `rivera@utdallas.edu` / `password123`. |
 | `npm audit` vulnerability warnings | Safe to ignore for running the prototype. |

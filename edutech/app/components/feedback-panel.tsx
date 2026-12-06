@@ -14,9 +14,16 @@ type Props = {
   items: FeedbackPanelItem[];
   categories: string[];
   note?: string;
+  expandable?: boolean;
 };
 
-export default function FeedbackPanel({ title, items, categories, note }: Props) {
+export default function FeedbackPanel({
+  title,
+  items,
+  categories,
+  note,
+  expandable = false,
+}: Props) {
   const titleId = useId();
   const [categoryFilter, setCategoryFilter] = useState("View all");
 
@@ -57,17 +64,38 @@ export default function FeedbackPanel({ title, items, categories, note }: Props)
       {visibleItems.length > 0 ? (
         <ul className="feedback-list">
           {visibleItems.map((item) => (
-            <li className="feedback-card" key={item.heading}>
-              <div className="feedback-card-heading">
-                <h3>{item.heading}</h3>
-                <span
-                  className="category-tag"
-                  style={{ "--tag-color": categoryColorByName[item.category] } as CSSProperties}
-                >
-                  {item.category}
-                </span>
-              </div>
-              <p>{item.text}</p>
+            <li key={item.heading}>
+              {expandable ? (
+                <details className="feedback-card">
+                  <summary className="feedback-card-summary">
+                    <div className="feedback-card-heading">
+                      <h3>{item.heading}</h3>
+                      <span
+                        className="category-tag"
+                        style={{ "--tag-color": categoryColorByName[item.category] } as CSSProperties}
+                      >
+                        {item.category}
+                      </span>
+                    </div>
+                    <span className="feedback-expand-label">View report</span>
+                    <span className="feedback-collapse-label">Hide report</span>
+                  </summary>
+                  <p className="feedback-report">{item.text}</p>
+                </details>
+              ) : (
+                <div className="feedback-card">
+                  <div className="feedback-card-heading">
+                    <h3>{item.heading}</h3>
+                    <span
+                      className="category-tag"
+                      style={{ "--tag-color": categoryColorByName[item.category] } as CSSProperties}
+                    >
+                      {item.category}
+                    </span>
+                  </div>
+                  <p>{item.text}</p>
+                </div>
+              )}
             </li>
           ))}
         </ul>

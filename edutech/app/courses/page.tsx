@@ -1,15 +1,27 @@
 "use client";
 
 import { useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AppHeader from "../components/app-header";
 import { courses } from "../data/course-data";
+import { getHiddenCourseIds, subscribeToPreferences } from "../lib/user-preferences";
 
 export default function CoursesPage() {
   const router = useRouter();
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [pickedId, setPickedId] = useState("");
+  const [hiddenCourseIds, setHiddenCourseIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    const updateHiddenCourses = () => setHiddenCourseIds(getHiddenCourseIds());
+
+    updateHiddenCourses();
+    return subscribeToPreferences(updateHiddenCourses);
+  }, []);
+
+  const visibleCourses = courses.filter((course) => !hiddenCourseIds.includes(course.id));
 
   function toggleCourse(id: string) {
     setSelectedCourseId(selectedCourseId === id ? null : id);
@@ -29,7 +41,7 @@ export default function CoursesPage() {
         </div>
 
         <ul className="course-card-grid">
-          {courses.map((course) => {
+          {visibleCourses.map((course) => {
             const isSelected = selectedCourseId === course.id;
             const assignmentsId = `assignments-${course.id}`;
             const matches = course.assignments.filter((a) =>
@@ -107,6 +119,11 @@ export default function CoursesPage() {
             );
           })}
         </ul>
+        {visibleCourses.length === 0 && (
+          <p className="courses-empty">
+            No courses are shown. Open Settings to add sample courses back to this list.
+          </p>
+        )}
       </section>
     </main>
   );

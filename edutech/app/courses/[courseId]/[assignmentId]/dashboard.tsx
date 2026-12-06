@@ -100,8 +100,9 @@ export default function AssignmentDashboard({ course, assignment }: Props) {
 
         <FeedbackPanel
           title="Student Feedback"
-          note={`Example comments from the ${reportCount} submissions that reported AI use.`}
+          note={`Anonymous sample comments from the ${reportCount} submissions that reported AI use. Expand an entry to read its report.`}
           categories={categoryNames}
+          expandable
           items={assignment.feedback.map((item) => ({
             heading: item.student,
             category: item.category,
